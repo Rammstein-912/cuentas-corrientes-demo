@@ -1,0 +1,3426 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Gestión de Cuentas Corrientes</title>
+  <style>
+  :root {
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-subtle: #F9F9FB;
+    --border: rgba(0, 0, 0, 0.06);
+    --border-strong: rgba(0, 0, 0, 0.12);
+    --text: #1D1D1F;
+    --text-secondary: #86868B;
+    --accent: #0071E3;
+    --accent-hover: #0066CC;
+    --accent-soft: rgba(0, 113, 227, 0.1);
+
+    --success: #248A3D;
+    --success-soft: rgba(52, 199, 89, 0.12);
+    --danger: #D70015;
+    --danger-soft: rgba(255, 59, 48, 0.1);
+    --warning: #B25000;
+    --warning-soft: rgba(255, 149, 0, 0.12);
+    --neutral: #6E6E73;
+    --neutral-soft: rgba(142, 142, 147, 0.12);
+
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.03);
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.14);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    --transition: 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* -----------------------------------------------------------------------
+     TOPBAR (Sticky frosted glass)
+  ----------------------------------------------------------------------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(245, 245, 247, 0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px var(--accent-soft);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .dev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .dev-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* -----------------------------------------------------------------------
+     CONTENEDOR Y VISTAS
+  ----------------------------------------------------------------------- */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  .view {
+    animation: fadeIn 220ms ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     TARJETAS Y SUPERFICIES
+  ----------------------------------------------------------------------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-pad {
+    padding: 24px;
+  }
+
+  /* -----------------------------------------------------------------------
+     VISTA DE ACCESO (LOGIN / PORTAL PÚBLICO)
+  ----------------------------------------------------------------------- */
+  .auth-wrapper {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 64px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 36px 32px 32px;
+    text-align: center;
+  }
+
+  .auth-logo {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 18px;
+    border-radius: 15px;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    box-shadow: 0 10px 26px var(--accent-soft);
+  }
+
+  .auth-title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .auth-subtitle {
+    margin: 0 0 24px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .auth-form {
+    text-align: left;
+    margin-top: 22px;
+  }
+
+  .auth-hint {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .auth-hint strong {
+    color: var(--text);
+  }
+
+  .auth-hint code {
+    background: rgba(0, 0, 0, 0.05);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* -----------------------------------------------------------------------
+     SEGMENTED CONTROL (estilo iOS / macOS)
+  ----------------------------------------------------------------------- */
+  .segmented {
+    display: inline-flex;
+    width: 100%;
+    background: rgba(118, 118, 128, 0.12);
+    padding: 3px;
+    border-radius: 11px;
+    gap: 2px;
+  }
+
+  .segmented.auto-width {
+    width: auto;
+  }
+
+  .segmented-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+
+  .segmented-btn.active {
+    background: #FFFFFF;
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  /* -----------------------------------------------------------------------
+     BOTONES
+  ----------------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 12px;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--text);
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(255, 59, 48, 0.18);
+  }
+
+  .btn-whatsapp {
+    background: #25D366;
+    color: #FFFFFF;
+  }
+
+  .btn-whatsapp:hover:not(:disabled) {
+    background: #1FB857;
+    transform: translateY(-1px);
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .btn-block {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  /* -----------------------------------------------------------------------
+     FORMULARIOS
+  ----------------------------------------------------------------------- */
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    padding: 10px 13px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .textarea {
+    resize: vertical;
+    min-height: 76px;
+  }
+
+  .input-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .input-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .input-search {
+    padding-left: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+  }
+
+  .form-error {
+    margin: 10px 0 0;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .color-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .color-picker {
+    width: 44px;
+    height: 38px;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: #FFFFFF;
+    cursor: pointer;
+  }
+
+  .swatches {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform var(--transition);
+  }
+
+  .swatch:hover {
+    transform: scale(1.12);
+  }
+
+  /* -----------------------------------------------------------------------
+     HEADERS DE PÁGINA
+  ----------------------------------------------------------------------- */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .page-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .page-meta {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 0;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  /* -----------------------------------------------------------------------
+     KPI CARDS (3 Tarjetas principales + resumen global)
+  ----------------------------------------------------------------------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .kpi-card {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kpi-card.highlight-debt {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
+    border-color: rgba(215, 0, 21, 0.14);
+  }
+
+  .kpi-card.highlight-credit {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF6 100%);
+    border-color: rgba(36, 138, 61, 0.16);
+  }
+
+  .kpi-card.highlight-settled {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+    border-color: rgba(0, 113, 227, 0.12);
+  }
+
+  .kpi-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .kpi-value {
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .kpi-caption {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .text-debt {
+    color: var(--danger);
+  }
+
+  .text-credit {
+    color: var(--success);
+  }
+
+  .text-muted {
+    color: var(--text-secondary);
+  }
+
+  /* -----------------------------------------------------------------------
+     BARRA DE CARGA RÁPIDA DE MOVIMIENTO (UNA SOLA LÍNEA)
+  ----------------------------------------------------------------------- */
+  .quick-entry {
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+
+  .quick-entry-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 12px;
+  }
+
+  .quick-entry-grid {
+    display: grid;
+    grid-template-columns: 245px 1fr 145px auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .quick-type-switch .segmented-btn {
+    padding: 9px 12px;
+  }
+
+  .quick-type-switch .segmented-btn.active.is-cargo {
+    color: var(--danger);
+  }
+
+  .quick-type-switch .segmented-btn.active.is-abono {
+    color: var(--success);
+  }
+
+  /* -----------------------------------------------------------------------
+     BARRA DE FILTROS
+  ----------------------------------------------------------------------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  /* -----------------------------------------------------------------------
+     LISTA DE CLIENTES
+  ----------------------------------------------------------------------- */
+  .client-list {
+    overflow: hidden;
+  }
+
+  .client-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) 150px 135px 135px 150px auto;
+    gap: 14px;
+    align-items: center;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+
+  .client-row:last-child {
+    border-bottom: none;
+  }
+
+  .client-row:hover {
+    background: var(--surface-subtle);
+  }
+
+  .client-row.inactive {
+    opacity: 0.62;
+  }
+
+  .client-row-header {
+    cursor: default;
+    padding: 12px 22px;
+    background: var(--surface-subtle);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .client-row-header:hover {
+    background: var(--surface-subtle);
+  }
+
+  .client-primary {
+    min-width: 0;
+  }
+
+  .client-name {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .client-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .align-right {
+    text-align: right;
+  }
+
+  /* -----------------------------------------------------------------------
+     TABLA DE MOVIMIENTOS
+  ----------------------------------------------------------------------- */
+  .table-card {
+    overflow: hidden;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 12px 18px;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 0, 0, 0.012);
+  }
+
+  tbody tr.row-void {
+    color: var(--text-secondary);
+    background: rgba(0, 0, 0, 0.015);
+  }
+
+  tbody tr.row-void .mov-detail,
+  tbody tr.row-void .mov-amount {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+
+  .mov-date {
+    white-space: nowrap;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .mov-detail {
+    font-weight: 500;
+  }
+
+  .mov-audit {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .mov-amount {
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 14.5px;
+    text-align: right;
+  }
+
+  .row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  /* -----------------------------------------------------------------------
+     BADGES / PILLS
+  ----------------------------------------------------------------------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-cargo {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .badge-abono {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .badge-anulado {
+    background: var(--neutral-soft);
+    color: var(--neutral);
+  }
+
+  .badge-debt {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .badge-credit {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .badge-settled {
+    background: var(--neutral-soft);
+    color: var(--neutral);
+  }
+
+  .badge-inactive {
+    background: var(--neutral-soft);
+    color: var(--neutral);
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+
+  /* -----------------------------------------------------------------------
+     ESTADO VACÍO
+  ----------------------------------------------------------------------- */
+  .empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  .empty-state h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .empty-state p {
+    margin: 0;
+    font-size: 13.5px;
+  }
+
+  /* -----------------------------------------------------------------------
+     MODALES
+  ----------------------------------------------------------------------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(29, 29, 31, 0.34);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeBackdrop 160ms ease;
+  }
+
+  @keyframes fadeBackdrop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--border);
+    padding: 24px;
+    animation: modalPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes modalPop {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .summary-preview {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    max-height: 300px;
+    overflow-y: auto;
+    color: var(--text);
+  }
+
+  /* -----------------------------------------------------------------------
+     TOAST DISCRETO TIPO PILL
+  ----------------------------------------------------------------------- */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: rgba(29, 29, 31, 0.92);
+    color: #FFFFFF;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(12px);
+    animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toast.toast-error {
+    background: rgba(215, 0, 21, 0.94);
+  }
+
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     RESPONSIVE (Celulares y tablets)
+  ----------------------------------------------------------------------- */
+  @media (max-width: 900px) {
+    .kpi-grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quick-entry-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .quick-entry-grid .qe-detail {
+      grid-column: 1 / -1;
+    }
+
+    .client-row-header {
+      display: none;
+    }
+
+    .client-row {
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      padding: 15px 18px;
+    }
+
+    .client-col-hide-mobile {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topbar-inner {
+      padding: 12px 16px;
+    }
+
+    .container {
+      padding: 20px 16px 56px;
+    }
+
+    .auth-card {
+      padding: 28px 22px 24px;
+    }
+
+    .kpi-grid,
+    .kpi-grid-4 {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+    }
+
+    .page-title {
+      font-size: 23px;
+    }
+
+    .quick-entry-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .dev-badge {
+      display: none;
+    }
+
+    /* Tabla adaptada en tarjetas limpias en móvil */
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 0;
+      border-bottom: none;
+    }
+
+    tbody td.td-date {
+      grid-column: 1 / 2;
+      font-size: 12px;
+    }
+
+    tbody td.td-badge {
+      grid-column: 2 / 3;
+      justify-self: end;
+    }
+
+    tbody td.td-detail {
+      grid-column: 1 / -1;
+      margin-top: 2px;
+    }
+
+    tbody td.td-amount {
+      grid-column: 1 / 2;
+      text-align: left;
+      font-size: 15.5px;
+      margin-top: 4px;
+    }
+
+    tbody td.td-actions {
+      grid-column: 2 / 3;
+      justify-self: end;
+      margin-top: 2px;
+    }
+  }
+</style>
+
+</head>
+<body>
+  <!-- Barra superior persistente (estilo minimalista translúcido) -->
+  <header id="topbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" data-brand-initial>C</div>
+        <div class="brand-text">
+          <div class="brand-name" data-brand-name>Cargando...</div>
+          <div class="brand-sub" data-brand-subtitle>Gestión de Cuentas Corrientes</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="devModeBadge" class="dev-badge hidden" title="Ejecutando con datos de ejemplo en localStorage">
+          Modo demo local
+        </span>
+        <button id="btnConfig" class="btn btn-secondary btn-sm hidden" type="button" onclick="abrirModalConfig()">
+          Configuración
+        </button>
+        <button id="btnSalir" class="btn btn-ghost btn-sm" type="button" onclick="cerrarSesion()">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VISTA 1: ACCESO (Portal del técnico / Panel interno con PIN) -->
+  <section id="viewAuth" class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="auth-logo" data-brand-initial>C</div>
+      <h1 class="auth-title" data-brand-name>Cuentas Corrientes</h1>
+      <p class="auth-subtitle" data-brand-subtitle>Consultá tu estado de cuenta o ingresá al panel</p>
+
+      <div class="segmented" role="tablist" aria-label="Tipo de acceso">
+        <button id="tabPortal" class="segmented-btn active" type="button" onclick="cambiarTabAcceso('portal')">
+          Consultar mi cuenta
+        </button>
+        <button id="tabAdmin" class="segmented-btn" type="button" onclick="cambiarTabAcceso('admin')">
+          Panel interno
+        </button>
+      </div>
+
+      <!-- Formulario público: consulta por documento -->
+      <form id="formPortal" class="auth-form" onsubmit="event.preventDefault(); consultarPorDocumento();">
+        <div class="field">
+          <label for="inputDocumento">Número de documento (DNI / CUIT)</label>
+          <input
+            id="inputDocumento"
+            class="input num"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 30111222"
+            autocomplete="off"
+          />
+        </div>
+        <button id="btnConsultarDoc" class="btn btn-primary btn-block" type="submit">
+          Ver mi estado de cuenta
+        </button>
+        <p id="errorPortal" class="form-error hidden"></p>
+      </form>
+
+      <!-- Formulario interno: PIN compartido -->
+      <form id="formAdmin" class="auth-form hidden" onsubmit="event.preventDefault(); ingresarAdmin();">
+        <div class="field">
+          <label for="inputPin">PIN de acceso</label>
+          <input
+            id="inputPin"
+            class="input num"
+            type="password"
+            inputmode="numeric"
+            placeholder="Ingresá el PIN del comercio"
+            autocomplete="current-password"
+          />
+        </div>
+        <button id="btnIngresarAdmin" class="btn btn-primary btn-block" type="submit">
+          Ingresar al panel
+        </button>
+        <p id="errorAdmin" class="form-error hidden"></p>
+      </form>
+
+      <!-- Ayuda contextual visible únicamente en modo mock local -->
+      <div id="localAuthHint" class="auth-hint hidden">
+        <strong>Entorno local (datos de ejemplo):</strong><br />
+        PIN admin: <code onclick="usarDemoPin()">1234</code><br />
+        DNIs de prueba:
+        <code onclick="usarDemoDoc('30111222')">30111222</code> ·
+        <code onclick="usarDemoDoc('32444555')">32444555</code> ·
+        <code onclick="usarDemoDoc('28777888')">28777888</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: PANEL INTERNO (Lista de clientes + KPIs globales) -->
+  <main id="viewDashboard" class="container view hidden">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Panel interno</div>
+        <h2 class="page-title">Cuentas Corrientes</h2>
+        <p class="page-meta">Resumen bidireccional de tus clientes y técnicos</p>
+      </div>
+      <div class="page-actions">
+        <button id="btnResetMock" class="btn btn-ghost btn-sm hidden" type="button" onclick="restaurarMockLocal()">
+          Restaurar demo
+        </button>
+        <button class="btn btn-primary" type="button" onclick="abrirModalCliente()">
+          + Nuevo cliente
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-grid kpi-grid-4">
+      <div class="card kpi-card highlight-debt">
+        <span class="kpi-label">Total me deben</span>
+        <span id="kpiGlobalMeDeben" class="kpi-value num text-debt">$ 0</span>
+        <span class="kpi-caption">Saldos positivos a cobrar</span>
+      </div>
+      <div class="card kpi-card highlight-credit">
+        <span class="kpi-label">Total les debo</span>
+        <span id="kpiGlobalLesDebo" class="kpi-value num text-credit">$ 0</span>
+        <span class="kpi-caption">Saldos a favor de clientes</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Balance neto global</span>
+        <span id="kpiGlobalNeto" class="kpi-value num">$ 0</span>
+        <span id="kpiGlobalNetoSub" class="kpi-caption">Posición neta actual</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Cuentas activas</span>
+        <span id="kpiGlobalActivas" class="kpi-value num">0</span>
+        <span class="kpi-caption">Clientes habilitados</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="input-search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="buscarCliente"
+            class="input input-search"
+            type="search"
+            placeholder="Buscar por nombre o documento..."
+            oninput="renderizarListaClientes()"
+          />
+        </div>
+      </div>
+
+      <div class="segmented auto-width" role="tablist" aria-label="Filtrar clientes">
+        <button class="segmented-btn active" data-filter-client="todos" type="button" onclick="setFiltroClientes('todos')">Todos</button>
+        <button class="segmented-btn" data-filter-client="deben" type="button" onclick="setFiltroClientes('deben')">Me deben</button>
+        <button class="segmented-btn" data-filter-client="favor" type="button" onclick="setFiltroClientes('favor')">Les debo</button>
+        <button class="segmented-btn" data-filter-client="aldia" type="button" onclick="setFiltroClientes('aldia')">Al día</button>
+        <button class="segmented-btn" data-filter-client="inactivos" type="button" onclick="setFiltroClientes('inactivos')">Inactivos</button>
+      </div>
+    </div>
+
+    <div id="listaClientes" class="card client-list"></div>
+  </main>
+
+  <!-- VISTA 3: DETALLE DE CLIENTE (Admin) -->
+  <main id="viewCliente" class="container view hidden">
+    <button class="back-link" type="button" onclick="volverAlDashboard()">
+      ← Volver a clientes
+    </button>
+
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Cuenta corriente</div>
+        <h2 id="detClienteNombre" class="page-title">—</h2>
+        <p id="detClienteMeta" class="page-meta"></p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="descargarEstadoPDF('admin')">
+          Descargar PDF
+        </button>
+        <button class="btn btn-whatsapp btn-sm" type="button" onclick="abrirModalResumenWhatsApp('admin')">
+          Resumen WhatsApp
+        </button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="abrirModalClienteActual()">
+          Editar cliente
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Tarjetas de resumen bidireccional -->
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total cargos (Me debe)</span>
+        <span id="detMeDebe" class="kpi-value num">$ 0</span>
+        <span class="kpi-caption">Retiros, compras y entregas de dinero</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Total a favor / pagos</span>
+        <span id="detLeDebo" class="kpi-value num">$ 0</span>
+        <span class="kpi-caption">Pagos, trabajos y reparaciones descontadas</span>
+      </div>
+      <div id="detNetoCard" class="card kpi-card">
+        <span class="kpi-label">Balance neto</span>
+        <span id="detNeto" class="kpi-value num">$ 0</span>
+        <span id="detNetoEstado" class="kpi-caption">Cuenta al día</span>
+      </div>
+    </div>
+
+    <!-- Formulario rápido en una sola línea (solo 2 opciones) -->
+    <section class="card quick-entry">
+      <h3 class="quick-entry-title">Nuevo movimiento rápido</h3>
+      <form id="formMovimiento" onsubmit="event.preventDefault(); guardarNuevoMovimiento();">
+        <input id="movTipo" type="hidden" value="CARGO" />
+        <div class="quick-entry-grid">
+          <div class="segmented quick-type-switch" role="tablist" aria-label="Tipo de movimiento">
+            <button id="btnTipoCargo" class="segmented-btn active is-cargo" type="button" onclick="seleccionarTipoRapido('CARGO')">
+              Me debe
+            </button>
+            <button id="btnTipoAbono" class="segmented-btn" type="button" onclick="seleccionarTipoRapido('ABONO')">
+              A favor / Pago
+            </button>
+          </div>
+          <input
+            id="movDetalle"
+            class="input qe-detail"
+            type="text"
+            placeholder="Detalle (ej: Módulo Samsung A54, pago transferencia, reparación pin...)"
+            required
+          />
+          <input
+            id="movMonto"
+            class="input num"
+            type="number"
+            step="0.01"
+            min="0.01"
+            placeholder="Monto"
+            required
+          />
+          <button id="btnRegistrarMov" class="btn btn-primary" type="submit">
+            Registrar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filtros e historial -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="segmented auto-width" role="tablist" aria-label="Estado de movimientos">
+          <button class="segmented-btn active" data-filter-mov="ACTIVO" type="button" onclick="setFiltroMovimientos('ACTIVO')">Activos</button>
+          <button class="segmented-btn" data-filter-mov="TODOS" type="button" onclick="setFiltroMovimientos('TODOS')">Todos</button>
+          <button class="segmented-btn" data-filter-mov="ANULADO" type="button" onclick="setFiltroMovimientos('ANULADO')">Anulados</button>
+        </div>
+        <select id="filtroTipoMov" class="select" style="width: auto; min-width: 195px;" onchange="renderizarTablaMovimientos()">
+          <option value="TODOS">Todos los tipos</option>
+          <option value="CARGO">Solo me debe (Cargo)</option>
+          <option value="ABONO">Solo a favor / pago (Abono)</option>
+        </select>
+      </div>
+      <span id="contadorMovs" class="text-muted" style="font-size: 13px;"></span>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Detalle</th>
+              <th class="align-right">Monto</th>
+              <th class="align-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMovimientos"></tbody>
+        </table>
+      </div>
+      <div id="emptyMovimientos" class="empty-state hidden">
+        <h3>Sin movimientos para mostrar</h3>
+        <p>Registrá un nuevo movimiento arriba o cambiá los filtros seleccionados.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- VISTA 4: PORTAL DE SOLO LECTURA (Técnico / Cliente) -->
+  <main id="viewPortal" class="container view hidden">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Consulta de cuenta (solo lectura)</div>
+        <h2 id="portalClienteNombre" class="page-title">—</h2>
+        <p id="portalClienteDoc" class="page-meta num"></p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="descargarEstadoPDF('portal')">
+          Descargar PDF
+        </button>
+        <button id="btnPortalWhatsApp" class="btn btn-whatsapp btn-sm" type="button" onclick="abrirModalResumenWhatsApp('portal')">
+          Resumen WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total cargos</span>
+        <span id="portalMeDebe" class="kpi-value num">$ 0</span>
+        <span class="kpi-caption">Retiros, compras y entregas</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Total a favor / pagos</span>
+        <span id="portalLeDebo" class="kpi-value num">$ 0</span>
+        <span class="kpi-caption">Tus pagos, trabajos y devoluciones</span>
+      </div>
+      <div id="portalNetoCard" class="card kpi-card">
+        <span class="kpi-label">Balance neto</span>
+        <span id="portalNeto" class="kpi-value num">$ 0</span>
+        <span id="portalNetoEstado" class="kpi-caption">Cuenta al día</span>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Detalle</th>
+              <th class="align-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPortalMovimientos"></tbody>
+        </table>
+      </div>
+      <div id="emptyPortalMovimientos" class="empty-state hidden">
+        <h3>Sin movimientos activos</h3>
+        <p>Tu cuenta todavía no registra movimientos activos.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: CREAR / EDITAR CLIENTE -->
+  <div id="modalCliente" class="modal-backdrop hidden" onclick="cerrarModalSiBackdrop(event, 'modalCliente')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalClienteTitle">
+      <div class="modal-header">
+        <h3 id="modalClienteTitle" class="modal-title">Nuevo cliente</h3>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="cerrarModal('modalCliente')" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="formCliente" onsubmit="event.preventDefault(); submitCliente();">
+        <input id="cliId" type="hidden" />
+        <div class="field">
+          <label for="cliNombre">Nombre o taller</label>
+          <input id="cliNombre" class="input" type="text" placeholder="Ej: Lucas Pérez — Service" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cliDocumento">Documento (DNI / CUIT)</label>
+            <input id="cliDocumento" class="input num" type="text" placeholder="Sin puntos ni espacios" required />
+          </div>
+          <div class="field">
+            <label for="cliTelefono">WhatsApp / Teléfono</label>
+            <input id="cliTelefono" class="input num" type="tel" placeholder="Ej: 5491122334455" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cliNotas">Notas internas (solo visible en panel)</label>
+          <textarea id="cliNotas" class="textarea" placeholder="Opcional: horarios, acuerdos, dirección..."></textarea>
+        </div>
+        <p id="errorModalCliente" class="form-error hidden"></p>
+        <div class="modal-footer" style="justify-content: space-between;">
+          <button id="btnToggleActivoCliente" class="btn btn-ghost btn-sm hidden" type="button" onclick="toggleEstadoClienteActual()">
+            Desactivar
+          </button>
+          <div style="display: flex; gap: 8px; margin-left: auto;">
+            <button class="btn btn-secondary" type="button" onclick="cerrarModal('modalCliente')">Cancelar</button>
+            <button id="btnGuardarCliente" class="btn btn-primary" type="submit">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR MOVIMIENTO -->
+  <div id="modalEditarMov" class="modal-backdrop hidden" onclick="cerrarModalSiBackdrop(event, 'modalEditarMov')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalEditarMovTitle">
+      <div class="modal-header">
+        <h3 id="modalEditarMovTitle" class="modal-title">Editar movimiento</h3>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="cerrarModal('modalEditarMov')" aria-label="Cerrar">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitEditarMovimiento();">
+        <input id="editMovId" type="hidden" />
+        <div class="field">
+          <label for="editMovTipo">Tipo de movimiento</label>
+          <select id="editMovTipo" class="select">
+            <option value="CARGO">Me debe (Cargo)</option>
+            <option value="ABONO">A favor / Pago (Abono)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editMovDetalle">Detalle</label>
+          <input id="editMovDetalle" class="input" type="text" required />
+        </div>
+        <div class="field">
+          <label for="editMovMonto">Monto</label>
+          <input id="editMovMonto" class="input num" type="number" step="0.01" min="0.01" required />
+        </div>
+        <p id="errorEditarMov" class="form-error hidden"></p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" onclick="cerrarModal('modalEditarMov')">Cancelar</button>
+          <button id="btnGuardarEditMov" class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ANULAR MOVIMIENTO (con auditoría) -->
+  <div id="modalAnularMov" class="modal-backdrop hidden" onclick="cerrarModalSiBackdrop(event, 'modalAnularMov')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalAnularMovTitle">
+      <div class="modal-header">
+        <h3 id="modalAnularMovTitle" class="modal-title">Anular movimiento</h3>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="cerrarModal('modalAnularMov')" aria-label="Cerrar">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitAnularMovimiento();">
+        <input id="anularMovId" type="hidden" />
+        <p id="anularMovResumen" class="text-muted" style="margin: 0 0 14px; font-size: 13.5px;"></p>
+        <div class="field">
+          <label for="anularMotivo">Motivo de anulación (obligatorio para auditoría)</label>
+          <textarea
+            id="anularMotivo"
+            class="textarea"
+            placeholder="Ej: Error de carga, se duplicó el movimiento, devolución total..."
+            required
+          ></textarea>
+        </div>
+        <p id="errorAnularMov" class="form-error hidden"></p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" onclick="cerrarModal('modalAnularMov')">Cancelar</button>
+          <button id="btnConfirmarAnular" class="btn btn-danger" type="submit">Confirmar anulación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESUMEN WHATSAPP -->
+  <div id="modalWhatsApp" class="modal-backdrop hidden" onclick="cerrarModalSiBackdrop(event, 'modalWhatsApp')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalWhatsAppTitle">
+      <div class="modal-header">
+        <h3 id="modalWhatsAppTitle" class="modal-title">Resumen para WhatsApp</h3>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="cerrarModal('modalWhatsApp')" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="waPreview" class="summary-preview"></div>
+      <p class="text-muted" style="margin: 10px 0 0; font-size: 12.5px;">
+        Copiá el texto y pegalo directo en el chat con <strong>Ctrl + V</strong>.
+      </p>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" onclick="cerrarModal('modalWhatsApp')">Cerrar</button>
+        <button class="btn btn-whatsapp" type="button" onclick="copiarResumenDesdeModal()">Copiar texto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN DEL NEGOCIO (Hoja Config) -->
+  <div id="modalConfig" class="modal-backdrop hidden" onclick="cerrarModalSiBackdrop(event, 'modalConfig')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalConfigTitle">
+      <div class="modal-header">
+        <h3 id="modalConfigTitle" class="modal-title">Configuración del negocio</h3>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="cerrarModal('modalConfig')" aria-label="Cerrar">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitConfig();">
+        <div class="field">
+          <label for="cfgNombre">Nombre del negocio</label>
+          <input id="cfgNombre" class="input" type="text" required />
+        </div>
+        <div class="field">
+          <label for="cfgSubtitulo">Subtítulo</label>
+          <input id="cfgSubtitulo" class="input" type="text" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cfgMoneda">Símbolo / Moneda</label>
+            <input id="cfgMoneda" class="input" type="text" placeholder="$ o ARS" required />
+          </div>
+          <div class="field">
+            <label for="cfgWhatsApp">WhatsApp del negocio</label>
+            <input id="cfgWhatsApp" class="input num" type="text" placeholder="5491100000000" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cfgColorHex">Color de acento</label>
+          <div class="color-input-row">
+            <input id="cfgColorPicker" class="color-picker" type="color" oninput="sincronizarColorDesdePicker()" />
+            <input id="cfgColorHex" class="input num" type="text" placeholder="#0071E3" oninput="sincronizarColorDesdeHex()" />
+          </div>
+          <div class="swatches" aria-label="Colores sugeridos">
+            <button type="button" class="swatch" style="background:#0071E3" onclick="elegirColor('#0071E3')" title="Azul"></button>
+            <button type="button" class="swatch" style="background:#1D1D1F" onclick="elegirColor('#1D1D1F')" title="Grafito"></button>
+            <button type="button" class="swatch" style="background:#0F766E" onclick="elegirColor('#0F766E')" title="Verde azulado"></button>
+            <button type="button" class="swatch" style="background:#6D28D9" onclick="elegirColor('#6D28D9')" title="Violeta"></button>
+            <button type="button" class="swatch" style="background:#C2410C" onclick="elegirColor('#C2410C')" title="Naranja"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cfgPin">Nuevo PIN interno (dejar vacío para mantener el actual)</label>
+          <input id="cfgPin" class="input num" type="password" placeholder="Mínimo 4 caracteres" autocomplete="new-password" />
+        </div>
+        <p id="errorConfig" class="form-error hidden"></p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" onclick="cerrarModal('modalConfig')">Cancelar</button>
+          <button id="btnGuardarConfig" class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de toasts tipo pill -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+  /**
+   * Lógica Frontend — Sistema Web de Cuentas Corrientes Bidireccionales
+   * Detecta automáticamente si corre dentro de Google Apps Script (`google.script.run`)
+   * o en modo local (mocks persistidos en localStorage para pruebas rápidas).
+   */
+
+  const IS_APPS_SCRIPT =
+    typeof google !== 'undefined' &&
+    google &&
+    google.script &&
+    typeof google.script.run !== 'undefined';
+
+  const STORAGE_KEY_MOCK = 'cc_bidireccional_mock_v2';
+
+  const ETIQUETAS_TIPO = {
+    CARGO: { label: 'Me debe', clase: 'badge-cargo', signo: '+' },
+    ABONO: { label: 'A favor / Pago', clase: 'badge-abono', signo: '-' }
+  };
+
+  // Estado global de la sesión
+  const state = {
+    config: {
+      NOMBRE_NEGOCIO: 'Mi Comercio',
+      SUBTITULO: 'Gestión de Cuentas Corrientes',
+      COLOR_ACENTO: '#0071E3',
+      MONEDA: '$',
+      WHATSAPP_NEGOCIO: ''
+    },
+    modo: null, // null | 'admin' | 'portal'
+    pin: '',
+    clientes: [],
+    filtroClientes: 'todos',
+    clienteActual: null,
+    movimientosActuales: [],
+    balanceActual: null,
+    filtroMovimientos: 'ACTIVO',
+    portalData: null,
+    ultimoResumenTexto: ''
+  };
+
+  // -------------------------------------------------------------------------
+  // MOCK LOCAL (solo se usa cuando NO existe google.script.run)
+  // -------------------------------------------------------------------------
+
+  function crearDatosEjemplo_() {
+    return {
+      config: {
+        NOMBRE_NEGOCIO: 'Punto Técnico Demo',
+        SUBTITULO: 'Gestión de Cuentas Corrientes',
+        COLOR_ACENTO: '#0071E3',
+        MONEDA: '$',
+        WHATSAPP_NEGOCIO: '5491100000000',
+        PIN_ADMIN: '1234'
+      },
+      clientes: [
+        {
+          id_cliente: 'CLI-101',
+          nombre: 'Lucas Pérez — Service',
+          documento: '30111222',
+          telefono: '5491122334455',
+          notas: 'Retira módulos por la mañana. Cierra saldo los viernes.',
+          activo: true
+        },
+        {
+          id_cliente: 'CLI-102',
+          nombre: 'Martina Gómez — Microsoldadura',
+          documento: '32444555',
+          telefono: '5491166778899',
+          notas: 'Hace reparaciones de placa para el local.',
+          activo: true
+        },
+        {
+          id_cliente: 'CLI-103',
+          nombre: 'Nicolás Fernández',
+          documento: '28777888',
+          telefono: '5491144556677',
+          notas: 'Cliente habitual, cuenta siempre al día.',
+          activo: true
+        },
+        {
+          id_cliente: 'CLI-104',
+          nombre: 'Taller Sur Reparaciones',
+          documento: '35999000',
+          telefono: '5491199887766',
+          notas: 'Envían moto para retiro de repuestos.',
+          activo: true
+        },
+        {
+          id_cliente: 'CLI-105',
+          nombre: 'Sofía Morales (Anterior)',
+          documento: '27333444',
+          telefono: '',
+          notas: 'Se mudó de localidad.',
+          activo: false
+        }
+      ],
+      movimientos: [
+        // Lucas Pérez (cargos: 92000; abonos: 55000; neto: +37000 me debe)
+        {
+          id_movimiento: 'MOV-1001',
+          fecha: '2026-12-18 10:15',
+          id_cliente: 'CLI-101',
+          tipo: 'CARGO',
+          detalle: 'Módulo Samsung A54 OLED c/ marco',
+          monto: 62000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-18 10:15'
+        },
+        {
+          id_movimiento: 'MOV-1002',
+          fecha: '2026-12-20 16:40',
+          id_cliente: 'CLI-101',
+          tipo: 'ABONO',
+          detalle: 'Pago transferencia Mercado Pago',
+          monto: 40000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-20 16:40'
+        },
+        {
+          id_movimiento: 'MOV-1003',
+          fecha: '2026-12-22 11:05',
+          id_cliente: 'CLI-101',
+          tipo: 'CARGO',
+          detalle: 'Batería iPhone 11 + pegamento',
+          monto: 30000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-22 11:05'
+        },
+        {
+          id_movimiento: 'MOV-1004',
+          fecha: '2026-12-24 14:20',
+          id_cliente: 'CLI-101',
+          tipo: 'ABONO',
+          detalle: 'Trabajo: cambio pin de carga Moto G52',
+          monto: 15000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-24 14:20'
+        },
+
+        // Martina Gómez (cargos: 43000; abonos: 75000; neto: -32000 le debo)
+        {
+          id_movimiento: 'MOV-2001',
+          fecha: '2026-12-16 12:00',
+          id_cliente: 'CLI-102',
+          tipo: 'ABONO',
+          detalle: 'Trabajo: reparación backlight iPhone 12',
+          monto: 45000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-16 12:00'
+        },
+        {
+          id_movimiento: 'MOV-2002',
+          fecha: '2026-12-19 17:30',
+          id_cliente: 'CLI-102',
+          tipo: 'CARGO',
+          detalle: 'Display Xiaomi Redmi Note 12',
+          monto: 18000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-19 17:30'
+        },
+        {
+          id_movimiento: 'MOV-2003',
+          fecha: '2026-12-23 15:10',
+          id_cliente: 'CLI-102',
+          tipo: 'ABONO',
+          detalle: 'Trabajo: reballing IC carga Samsung S21',
+          monto: 30000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-23 15:10'
+        },
+        {
+          id_movimiento: 'MOV-2004',
+          fecha: '2026-12-26 10:45',
+          id_cliente: 'CLI-102',
+          tipo: 'CARGO',
+          detalle: 'Le pagué en efectivo a cuenta',
+          monto: 25000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-26 10:45'
+        },
+
+        // Nicolás Fernández (al día + 1 movimiento anulado de ejemplo)
+        {
+          id_movimiento: 'MOV-3001',
+          fecha: '2026-12-15 09:30',
+          id_cliente: 'CLI-103',
+          tipo: 'CARGO',
+          detalle: 'Módulo Moto E22 Incell',
+          monto: 28000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-15 09:30'
+        },
+        {
+          id_movimiento: 'MOV-3002',
+          fecha: '2026-12-15 09:32',
+          id_cliente: 'CLI-103',
+          tipo: 'CARGO',
+          detalle: 'Módulo Moto E22 Incell',
+          monto: 28000,
+          estado: 'ANULADO',
+          motivo_anulacion: 'Carga duplicada por error',
+          fecha_modificacion: '2026-12-15 09:35'
+        },
+        {
+          id_movimiento: 'MOV-3003',
+          fecha: '2026-12-17 18:10',
+          id_cliente: 'CLI-103',
+          tipo: 'ABONO',
+          detalle: 'Pago efectivo en mostrador',
+          monto: 28000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-17 18:10'
+        },
+
+        // Taller Sur Reparaciones (cargos: 95000; neto: +95000)
+        {
+          id_movimiento: 'MOV-4001',
+          fecha: '2026-12-21 13:15',
+          id_cliente: 'CLI-104',
+          tipo: 'CARGO',
+          detalle: '2x Módulos Samsung A14 Original',
+          monto: 74000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-21 13:15'
+        },
+        {
+          id_movimiento: 'MOV-4002',
+          fecha: '2026-12-25 11:20',
+          id_cliente: 'CLI-104',
+          tipo: 'CARGO',
+          detalle: 'Tapa trasera iPhone 13 + adhesivo',
+          monto: 21000,
+          estado: 'ACTIVO',
+          motivo_anulacion: '',
+          fecha_modificacion: '2026-12-25 11:20'
+        }
+      ]
+    };
+  }
+
+  function leerMockDB_() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_MOCK);
+      if (raw) {
+        return JSON.parse(raw);
+      }
+    } catch (_) {
+      // Si localStorage falla o tiene JSON inválido, reiniciamos
+    }
+    const seed = crearDatosEjemplo_();
+    guardarMockDB_(seed);
+    return seed;
+  }
+
+  function guardarMockDB_(db) {
+    try {
+      localStorage.setItem(STORAGE_KEY_MOCK, JSON.stringify(db));
+    } catch (_) {
+      // Ignorar si no hay almacenamiento disponible
+    }
+  }
+
+  function normalizarDocumento(doc) {
+    return String(doc || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  }
+
+  function redondear(num) {
+    const n = Number(num);
+    if (!isFinite(n)) return 0;
+    return Math.round(n * 100) / 100;
+  }
+
+  function ahoraISO() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return (
+      d.getFullYear() +
+      '-' +
+      pad(d.getMonth() + 1) +
+      '-' +
+      pad(d.getDate()) +
+      ' ' +
+      pad(d.getHours()) +
+      ':' +
+      pad(d.getMinutes())
+    );
+  }
+
+  function calcularBalance(movimientos) {
+    let totalCargos = 0;
+    let totalAbonos = 0;
+    let cantidadActivos = 0;
+    let cantidadAnulados = 0;
+
+    (movimientos || []).forEach((m) => {
+      if (m.estado !== 'ACTIVO') {
+        cantidadAnulados++;
+        return;
+      }
+      cantidadActivos++;
+      const monto = redondear(m.monto);
+      if (m.tipo === 'CARGO') totalCargos += monto;
+      else if (m.tipo === 'ABONO') totalAbonos += monto;
+    });
+
+    totalCargos = redondear(totalCargos);
+    totalAbonos = redondear(totalAbonos);
+    const balanceNeto = redondear(totalCargos - totalAbonos);
+
+    return { totalCargos, totalAbonos, balanceNeto, cantidadActivos, cantidadAnulados };
+  }
+
+  function filtrarConfigPublica(cfg) {
+    return {
+      NOMBRE_NEGOCIO: cfg.NOMBRE_NEGOCIO || 'Mi Comercio',
+      SUBTITULO: cfg.SUBTITULO || 'Gestión de Cuentas Corrientes',
+      COLOR_ACENTO: /^#[0-9A-Fa-f]{6}$/.test(cfg.COLOR_ACENTO) ? cfg.COLOR_ACENTO : '#0071E3',
+      MONEDA: cfg.MONEDA || '$',
+      WHATSAPP_NEGOCIO: String(cfg.WHATSAPP_NEGOCIO || '').replace(/\D/g, '')
+    };
+  }
+
+  // Wrapper unificado para Apps Script y Mock local
+  const api = {
+    call(fnName, ...args) {
+      if (IS_APPS_SCRIPT) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : 'Error de conexión')))
+          [fnName](...args);
+        });
+      }
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(this.mock(fnName, args)), 90);
+      });
+    },
+
+    mock(fnName, args) {
+      const db = leerMockDB_();
+      const verificarPin = (pin) => String(pin || '').trim() === String(db.config.PIN_ADMIN || '').trim();
+
+      switch (fnName) {
+        case 'obtenerConfigPublica':
+          return filtrarConfigPublica(db.config);
+
+        case 'validarPin': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto. Probá con 1234 en modo demo.' };
+          return { ok: true, config: filtrarConfigPublica(db.config) };
+        }
+
+        case 'consultarCuentaPorDocumento': {
+          const doc = normalizarDocumento(args[0]);
+          if (!doc) return { ok: false, error: 'Ingresá tu número de documento sin puntos ni espacios.' };
+          const cliente = db.clientes.find((c) => c.activo && normalizarDocumento(c.documento) === doc);
+          if (!cliente) return { ok: false, error: 'No encontramos una cuenta activa con ese documento.' };
+          const movs = db.movimientos
+            .filter((m) => m.id_cliente === cliente.id_cliente && m.estado === 'ACTIVO')
+            .sort((a, b) => b.fecha.localeCompare(a.fecha))
+            .map((m) => ({
+              id_movimiento: m.id_movimiento,
+              fecha: m.fecha,
+              tipo: m.tipo,
+              detalle: m.detalle,
+              monto: m.monto,
+              estado: 'ACTIVO'
+            }));
+          return {
+            ok: true,
+            config: filtrarConfigPublica(db.config),
+            cliente: { nombre: cliente.nombre, documento: cliente.documento },
+            balance: calcularBalance(movs),
+            movimientos: movs
+          };
+        }
+
+        case 'obtenerClientes': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          let totalMeDeben = 0;
+          let totalLesDebo = 0;
+          let cuentasActivas = 0;
+
+          const clientes = db.clientes.map((c) => {
+            const movs = db.movimientos.filter((m) => m.id_cliente === c.id_cliente);
+            const balance = calcularBalance(movs);
+            const ultimo = movs
+              .filter((m) => m.estado === 'ACTIVO')
+              .sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+            if (c.activo) {
+              cuentasActivas++;
+              if (balance.balanceNeto > 0) totalMeDeben += balance.balanceNeto;
+              else if (balance.balanceNeto < 0) totalLesDebo += Math.abs(balance.balanceNeto);
+            }
+            return Object.assign({}, c, { balance, ultimoMovimiento: ultimo ? ultimo.fecha : '' });
+          });
+
+          clientes.sort((a, b) => {
+            if (a.activo !== b.activo) return a.activo ? -1 : 1;
+            return a.nombre.localeCompare(b.nombre, 'es');
+          });
+
+          return {
+            ok: true,
+            clientes,
+            resumenGlobal: {
+              totalMeDeben: redondear(totalMeDeben),
+              totalLesDebo: redondear(totalLesDebo),
+              balanceNetoGlobal: redondear(totalMeDeben - totalLesDebo),
+              cuentasActivas
+            }
+          };
+        }
+
+        case 'guardarCliente': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const datos = args[1] || {};
+          const nombre = String(datos.nombre || '').trim();
+          const documento = normalizarDocumento(datos.documento);
+          if (!nombre) return { ok: false, error: 'El nombre del cliente es obligatorio.' };
+          if (!documento) return { ok: false, error: 'El número de documento es obligatorio.' };
+
+          const dup = db.clientes.find(
+            (c) => normalizarDocumento(c.documento) === documento && c.id_cliente !== datos.id_cliente
+          );
+          if (dup) return { ok: false, error: 'Ya existe un cliente con el documento ' + documento + '.' };
+
+          if (datos.id_cliente) {
+            const idx = db.clientes.findIndex((c) => c.id_cliente === datos.id_cliente);
+            if (idx === -1) return { ok: false, error: 'Cliente no encontrado.' };
+            db.clientes[idx] = {
+              id_cliente: datos.id_cliente,
+              nombre,
+              documento,
+              telefono: String(datos.telefono || '').trim(),
+              notas: String(datos.notas || '').trim(),
+              activo: datos.activo !== undefined ? Boolean(datos.activo) : db.clientes[idx].activo
+            };
+            guardarMockDB_(db);
+            return { ok: true, cliente: db.clientes[idx] };
+          } else {
+            const nuevo = {
+              id_cliente: 'CLI-' + Math.floor(1000 + Math.random() * 9000),
+              nombre,
+              documento,
+              telefono: String(datos.telefono || '').trim(),
+              notas: String(datos.notas || '').trim(),
+              activo: true
+            };
+            db.clientes.push(nuevo);
+            guardarMockDB_(db);
+            return { ok: true, cliente: nuevo };
+          }
+        }
+
+        case 'cambiarEstadoCliente': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const cli = db.clientes.find((c) => c.id_cliente === args[1]);
+          if (!cli) return { ok: false, error: 'Cliente no encontrado.' };
+          cli.activo = Boolean(args[2]);
+          guardarMockDB_(db);
+          return { ok: true, activo: cli.activo };
+        }
+
+        case 'obtenerDetalleCliente': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const cli = db.clientes.find((c) => c.id_cliente === args[1]);
+          if (!cli) return { ok: false, error: 'Cliente no encontrado.' };
+          const movs = db.movimientos
+            .filter((m) => m.id_cliente === cli.id_cliente)
+            .sort((a, b) => b.fecha.localeCompare(a.fecha));
+          return { ok: true, cliente: cli, balance: calcularBalance(movs), movimientos: movs };
+        }
+
+        case 'registrarMovimiento': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const d = args[1] || {};
+          const monto = redondear(d.monto);
+          if (!d.detalle || !String(d.detalle).trim()) return { ok: false, error: 'Ingresá un detalle.' };
+          if (monto <= 0) return { ok: false, error: 'El monto debe ser mayor a cero.' };
+          const ahora = ahoraISO();
+          db.movimientos.push({
+            id_movimiento: 'MOV-' + Math.floor(10000 + Math.random() * 90000),
+            fecha: ahora,
+            id_cliente: d.id_cliente,
+            tipo: d.tipo,
+            detalle: String(d.detalle).trim(),
+            monto,
+            estado: 'ACTIVO',
+            motivo_anulacion: '',
+            fecha_modificacion: ahora
+          });
+          guardarMockDB_(db);
+          return this.mock('obtenerDetalleCliente', [args[0], d.id_cliente]);
+        }
+
+        case 'editarMovimiento': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const d = args[1] || {};
+          const mov = db.movimientos.find((m) => m.id_movimiento === d.id_movimiento);
+          if (!mov) return { ok: false, error: 'Movimiento no encontrado.' };
+          if (mov.estado === 'ANULADO') return { ok: false, error: 'No se puede editar un movimiento anulado.' };
+          const monto = redondear(d.monto);
+          if (!d.detalle || !String(d.detalle).trim()) return { ok: false, error: 'El detalle es obligatorio.' };
+          if (monto <= 0) return { ok: false, error: 'El monto debe ser mayor a cero.' };
+          mov.tipo = d.tipo;
+          mov.detalle = String(d.detalle).trim();
+          mov.monto = monto;
+          mov.fecha_modificacion = ahoraISO();
+          guardarMockDB_(db);
+          return this.mock('obtenerDetalleCliente', [args[0], mov.id_cliente]);
+        }
+
+        case 'anularMovimiento': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const mov = db.movimientos.find((m) => m.id_movimiento === args[1]);
+          if (!mov) return { ok: false, error: 'Movimiento no encontrado.' };
+          if (!args[2] || !String(args[2]).trim()) return { ok: false, error: 'Indicá el motivo de anulación.' };
+          mov.estado = 'ANULADO';
+          mov.motivo_anulacion = String(args[2]).trim();
+          mov.fecha_modificacion = ahoraISO();
+          guardarMockDB_(db);
+          return this.mock('obtenerDetalleCliente', [args[0], mov.id_cliente]);
+        }
+
+        case 'actualizarConfig': {
+          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto.' };
+          const nc = args[1] || {};
+          db.config.NOMBRE_NEGOCIO = String(nc.NOMBRE_NEGOCIO || db.config.NOMBRE_NEGOCIO).trim();
+          db.config.SUBTITULO = String(nc.SUBTITULO || db.config.SUBTITULO).trim();
+          db.config.COLOR_ACENTO = /^#[0-9A-Fa-f]{6}$/.test(nc.COLOR_ACENTO)
+            ? nc.COLOR_ACENTO
+            : db.config.COLOR_ACENTO;
+          db.config.MONEDA = String(nc.MONEDA || '$').trim();
+          db.config.WHATSAPP_NEGOCIO = String(nc.WHATSAPP_NEGOCIO || '').replace(/\D/g, '');
+          let pinActualizado = false;
+          let nuevoPin = null;
+          if (nc.PIN_ADMIN && String(nc.PIN_ADMIN).trim()) {
+            const p = String(nc.PIN_ADMIN).trim();
+            if (p.length < 4) return { ok: false, error: 'El PIN debe tener al menos 4 caracteres.' };
+            db.config.PIN_ADMIN = p;
+            pinActualizado = true;
+            nuevoPin = p;
+          }
+          guardarMockDB_(db);
+          return {
+            ok: true,
+            config: filtrarConfigPublica(db.config),
+            pinActualizado,
+            nuevoPin
+          };
+        }
+
+        default:
+          return { ok: false, error: 'Operación no soportada: ' + fnName };
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // UTILIDADES DE UI Y FORMATO
+  // -------------------------------------------------------------------------
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatearMonto(valor) {
+    const num = Number(valor) || 0;
+    const abs = Math.abs(num);
+    const tieneDecimales = Math.abs(abs - Math.round(abs)) > 0.001;
+    const formateado = abs.toLocaleString('es-AR', {
+      minimumFractionDigits: tieneDecimales ? 2 : 0,
+      maximumFractionDigits: 2
+    });
+    const moneda = state.config.MONEDA || '$';
+    return (num < 0 ? '-' : '') + moneda + ' ' + formateado;
+  }
+
+  function formatearFechaCorta(iso) {
+    if (!iso) return '—';
+    const partes = String(iso).split(' ');
+    const fecha = partes[0].split('-');
+    if (fecha.length !== 3) return iso;
+    const hora = partes[1] ? ' · ' + partes[1] : '';
+    return fecha[2] + '/' + fecha[1] + '/' + fecha[0] + hora;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '#0071E3').replace('#', '');
+    if (clean.length !== 6) return `rgba(0, 113, 227, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function oscurecerHex(hex, factor = 0.14) {
+    const clean = String(hex || '#0071E3').replace('#', '');
+    if (clean.length !== 6) return '#0066CC';
+    const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * (1 - factor)));
+    const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * (1 - factor)));
+    const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * (1 - factor)));
+    return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  function aplicarConfigVisual(cfg) {
+    state.config = Object.assign({}, state.config, cfg || {});
+    const root = document.documentElement;
+    const acento = /^#[0-9A-Fa-f]{6}$/.test(state.config.COLOR_ACENTO)
+      ? state.config.COLOR_ACENTO
+      : '#0071E3';
+    root.style.setProperty('--accent', acento);
+    root.style.setProperty('--accent-hover', oscurecerHex(acento, 0.14));
+    root.style.setProperty('--accent-soft', hexToRgba(acento, 0.12));
+
+    const nombre = state.config.NOMBRE_NEGOCIO || 'Mi Comercio';
+    const subtitulo = state.config.SUBTITULO || 'Gestión de Cuentas Corrientes';
+    const inicial = nombre.trim().charAt(0).toUpperCase() || 'C';
+
+    document.title = nombre + ' — ' + subtitulo;
+    document.querySelectorAll('[data-brand-name]').forEach((el) => (el.textContent = nombre));
+    document.querySelectorAll('[data-brand-subtitle]').forEach((el) => (el.textContent = subtitulo));
+    document.querySelectorAll('[data-brand-initial]').forEach((el) => (el.textContent = inicial));
+  }
+
+  function mostrarToast(mensaje, esError = false) {
+    const cont = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast' + (esError ? ' toast-error' : '');
+    el.textContent = mensaje;
+    cont.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(6px)';
+      el.style.transition = 'all 180ms ease';
+      setTimeout(() => el.remove(), 200);
+    }, 2600);
+  }
+
+  function mostrarErrorInline(id, mensaje) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!mensaje) {
+      el.classList.add('hidden');
+      el.textContent = '';
+    } else {
+      el.textContent = mensaje;
+      el.classList.remove('hidden');
+    }
+  }
+
+  function mostrarVista(vistaId) {
+    ['viewAuth', 'viewDashboard', 'viewCliente', 'viewPortal'].forEach((id) => {
+      document.getElementById(id).classList.toggle('hidden', id !== vistaId);
+    });
+    const enApp = vistaId !== 'viewAuth';
+    document.getElementById('topbar').classList.toggle('hidden', !enApp);
+    document.getElementById('btnConfig').classList.toggle('hidden', state.modo !== 'admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function abrirModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function cerrarModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function cerrarModalSiBackdrop(event, id) {
+    if (event.target && event.target.id === id) cerrarModal(id);
+  }
+
+  // -------------------------------------------------------------------------
+  // ACCESO Y SESIÓN
+  // -------------------------------------------------------------------------
+
+  function cambiarTabAcceso(tab) {
+    const esPortal = tab === 'portal';
+    document.getElementById('tabPortal').classList.toggle('active', esPortal);
+    document.getElementById('tabAdmin').classList.toggle('active', !esPortal);
+    document.getElementById('formPortal').classList.toggle('hidden', !esPortal);
+    document.getElementById('formAdmin').classList.toggle('hidden', esPortal);
+    mostrarErrorInline('errorPortal', '');
+    mostrarErrorInline('errorAdmin', '');
+    setTimeout(() => {
+      document.getElementById(esPortal ? 'inputDocumento' : 'inputPin').focus();
+    }, 40);
+  }
+
+  function usarDemoPin() {
+    cambiarTabAcceso('admin');
+    document.getElementById('inputPin').value = '1234';
+    ingresarAdmin();
+  }
+
+  function usarDemoDoc(doc) {
+    cambiarTabAcceso('portal');
+    document.getElementById('inputDocumento').value = doc;
+    consultarPorDocumento();
+  }
+
+  async function consultarPorDocumento() {
+    const input = document.getElementById('inputDocumento');
+    const btn = document.getElementById('btnConsultarDoc');
+    const doc = normalizarDocumento(input.value);
+    mostrarErrorInline('errorPortal', '');
+
+    if (!doc) {
+      mostrarErrorInline('errorPortal', 'Ingresá tu número de documento sin puntos ni espacios.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Buscando...';
+    try {
+      const res = await api.call('consultarCuentaPorDocumento', doc);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorPortal', (res && res.error) || 'No se encontró una cuenta con ese documento.');
+        return;
+      }
+      state.modo = 'portal';
+      state.portalData = res;
+      if (res.config) aplicarConfigVisual(res.config);
+      renderizarPortal();
+      mostrarVista('viewPortal');
+    } catch (err) {
+      mostrarErrorInline('errorPortal', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ver mi estado de cuenta';
+    }
+  }
+
+  async function ingresarAdmin() {
+    const input = document.getElementById('inputPin');
+    const btn = document.getElementById('btnIngresarAdmin');
+    const pin = String(input.value || '').trim();
+    mostrarErrorInline('errorAdmin', '');
+
+    if (!pin) {
+      mostrarErrorInline('errorAdmin', 'Ingresá tu PIN de acceso.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+    try {
+      const res = await api.call('validarPin', pin);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorAdmin', (res && res.error) || 'PIN incorrecto.');
+        return;
+      }
+      state.modo = 'admin';
+      state.pin = pin;
+      if (res.config) aplicarConfigVisual(res.config);
+      await cargarDashboard();
+      mostrarVista('viewDashboard');
+    } catch (err) {
+      mostrarErrorInline('errorAdmin', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ingresar al panel';
+    }
+  }
+
+  function cerrarSesion() {
+    state.modo = null;
+    state.pin = '';
+    state.clienteActual = null;
+    state.movimientosActuales = [];
+    state.portalData = null;
+    document.getElementById('inputPin').value = '';
+    document.getElementById('inputDocumento').value = '';
+    mostrarErrorInline('errorPortal', '');
+    mostrarErrorInline('errorAdmin', '');
+    mostrarVista('viewAuth');
+  }
+
+  function restaurarMockLocal() {
+    if (IS_APPS_SCRIPT) return;
+    localStorage.removeItem(STORAGE_KEY_MOCK);
+    const seed = crearDatosEjemplo_();
+    guardarMockDB_(seed);
+    aplicarConfigVisual(filtrarConfigPublica(seed.config));
+    cargarDashboard();
+    mostrarToast('Datos de ejemplo restaurados');
+  }
+
+  // -------------------------------------------------------------------------
+  // DASHBOARD (PANEL INTERNO)
+  // -------------------------------------------------------------------------
+
+  async function cargarDashboard() {
+    try {
+      const res = await api.call('obtenerClientes', state.pin);
+      if (!res || !res.ok) {
+        mostrarToast((res && res.error) || 'Error al cargar clientes', true);
+        return;
+      }
+      state.clientes = res.clientes || [];
+      const rg = res.resumenGlobal || { totalMeDeben: 0, totalLesDebo: 0, balanceNetoGlobal: 0, cuentasActivas: 0 };
+
+      document.getElementById('kpiGlobalMeDeben').textContent = formatearMonto(rg.totalMeDeben);
+      document.getElementById('kpiGlobalLesDebo').textContent = formatearMonto(rg.totalLesDebo);
+      const netoEl = document.getElementById('kpiGlobalNeto');
+      netoEl.textContent = formatearMonto(rg.balanceNetoGlobal);
+      netoEl.className =
+        'kpi-value num ' +
+        (rg.balanceNetoGlobal > 0 ? 'text-debt' : rg.balanceNetoGlobal < 0 ? 'text-credit' : '');
+      document.getElementById('kpiGlobalNetoSub').textContent =
+        rg.balanceNetoGlobal > 0
+          ? 'Saldo neto a favor del comercio'
+          : rg.balanceNetoGlobal < 0
+            ? 'Saldo neto a favor de clientes'
+            : 'Balance global equilibrado';
+      document.getElementById('kpiGlobalActivas').textContent = String(rg.cuentasActivas);
+
+      renderizarListaClientes();
+    } catch (err) {
+      mostrarToast(err.message, true);
+    }
+  }
+
+  function setFiltroClientes(filtro) {
+    state.filtroClientes = filtro;
+    document.querySelectorAll('[data-filter-client]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.filterClient === filtro);
+    });
+    renderizarListaClientes();
+  }
+
+  function renderizarListaClientes() {
+    const contenedor = document.getElementById('listaClientes');
+    const q = String(document.getElementById('buscarCliente').value || '').trim().toLowerCase();
+    const filtro = state.filtroClientes;
+
+    const filtrados = state.clientes.filter((c) => {
+      if (filtro === 'inactivos') {
+        if (c.activo) return false;
+      } else {
+        if (!c.activo) return false;
+        const neto = c.balance ? c.balance.balanceNeto : 0;
+        if (filtro === 'deben' && neto <= 0) return false;
+        if (filtro === 'favor' && neto >= 0) return false;
+        if (filtro === 'aldia' && neto !== 0) return false;
+      }
+      if (!q) return true;
+      return (
+        c.nombre.toLowerCase().includes(q) ||
+        c.documento.toLowerCase().includes(q) ||
+        (c.telefono || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtrados.length === 0) {
+      contenedor.innerHTML =
+        '<div class="empty-state"><h3>Sin resultados</h3><p>Probá con otro filtro o creá un nuevo cliente.</p></div>';
+      return;
+    }
+
+    let html = `
+      <div class="client-row client-row-header">
+        <div>Cliente / Técnico</div>
+        <div class="client-col-hide-mobile">Documento</div>
+        <div class="align-right client-col-hide-mobile">Cargos</div>
+        <div class="align-right client-col-hide-mobile">A favor / Pagos</div>
+        <div class="align-right">Balance neto</div>
+        <div></div>
+      </div>
+    `;
+
+    filtrados.forEach((c) => {
+      const b = c.balance || { totalCargos: 0, totalAbonos: 0, balanceNeto: 0 };
+      const neto = b.balanceNeto;
+      let badgeClase = 'badge-settled';
+      let textoNeto = formatearMonto(0);
+      if (neto > 0) {
+        badgeClase = 'badge-debt';
+        textoNeto = formatearMonto(neto);
+      } else if (neto < 0) {
+        badgeClase = 'badge-credit';
+        textoNeto = 'A favor ' + formatearMonto(Math.abs(neto));
+      }
+
+      const subInfo = c.ultimoMovimiento
+        ? 'Últ. mov: ' + formatearFechaCorta(c.ultimoMovimiento)
+        : 'Sin movimientos activos';
+
+      html += `
+        <div class="client-row ${c.activo ? '' : 'inactive'}" onclick="abrirDetalleCliente('${escapeHtml(c.id_cliente)}')">
+          <div class="client-primary">
+            <div class="client-name">
+              ${escapeHtml(c.nombre)}
+              ${c.activo ? '' : '<span class="badge badge-inactive">Inactivo</span>'}
+            </div>
+            <div class="client-sub">${escapeHtml(subInfo)}</div>
+          </div>
+          <div class="num text-muted client-col-hide-mobile">${escapeHtml(c.documento)}</div>
+          <div class="align-right num client-col-hide-mobile">${formatearMonto(b.totalCargos)}</div>
+          <div class="align-right num client-col-hide-mobile">${formatearMonto(b.totalAbonos)}</div>
+          <div class="align-right">
+            <span class="badge num ${badgeClase}">${textoNeto}</span>
+          </div>
+          <div class="text-muted" aria-hidden="true">›</div>
+        </div>
+      `;
+    });
+
+    contenedor.innerHTML = html;
+  }
+
+  // -------------------------------------------------------------------------
+  // DETALLE DE CLIENTE Y MOVIMIENTOS
+  // -------------------------------------------------------------------------
+
+  async function abrirDetalleCliente(idCliente) {
+    try {
+      const res = await api.call('obtenerDetalleCliente', state.pin, idCliente);
+      if (!res || !res.ok) {
+        mostrarToast((res && res.error) || 'No se pudo abrir la cuenta', true);
+        return;
+      }
+      aplicarDetalleCliente(res);
+      state.filtroMovimientos = 'ACTIVO';
+      document.getElementById('filtroTipoMov').value = 'TODOS';
+      document.querySelectorAll('[data-filter-mov]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filterMov === 'ACTIVO');
+      });
+      renderizarTablaMovimientos();
+      mostrarVista('viewCliente');
+    } catch (err) {
+      mostrarToast(err.message, true);
+    }
+  }
+
+  function aplicarDetalleCliente(res) {
+    state.clienteActual = res.cliente;
+    state.balanceActual = res.balance;
+    state.movimientosActuales = res.movimientos || [];
+
+    const c = res.cliente;
+    const b = res.balance;
+
+    document.getElementById('detClienteNombre').textContent = c.nombre;
+    const metaPartes = ['DNI/CUIT: ' + c.documento];
+    if (c.telefono) metaPartes.push('Tel: ' + c.telefono);
+    if (!c.activo) metaPartes.push('Cuenta inactiva');
+    document.getElementById('detClienteMeta').innerHTML =
+      metaPartes.map((p) => `<span>${escapeHtml(p)}</span>`).join(' · ') +
+      (c.notas ? `<div style="width:100%; font-style:italic; margin-top:2px;">${escapeHtml(c.notas)}</div>` : '');
+
+    document.getElementById('detMeDebe').textContent = formatearMonto(b.totalCargos);
+    document.getElementById('detLeDebo').textContent = formatearMonto(b.totalAbonos);
+    aplicarEstiloTarjetaNeto('detNetoCard', 'detNeto', 'detNetoEstado', b.balanceNeto, false);
+  }
+
+  function aplicarEstiloTarjetaNeto(cardId, valId, subId, neto, esPortal) {
+    const card = document.getElementById(cardId);
+    const val = document.getElementById(valId);
+    const sub = document.getElementById(subId);
+
+    card.classList.remove('highlight-debt', 'highlight-credit', 'highlight-settled');
+    val.classList.remove('text-debt', 'text-credit');
+
+    if (neto > 0) {
+      card.classList.add('highlight-debt');
+      val.classList.add('text-debt');
+      val.textContent = formatearMonto(neto);
+      sub.textContent = esPortal ? 'Saldo pendiente a abonar' : 'El cliente debe al negocio';
+    } else if (neto < 0) {
+      card.classList.add('highlight-credit');
+      val.classList.add('text-credit');
+      val.textContent = formatearMonto(Math.abs(neto));
+      sub.textContent = esPortal ? 'Tenés saldo a tu favor' : 'El negocio le debe al cliente';
+    } else {
+      card.classList.add('highlight-settled');
+      val.textContent = formatearMonto(0);
+      sub.textContent = 'Cuenta al día';
+    }
+  }
+
+  async function volverAlDashboard() {
+    state.clienteActual = null;
+    await cargarDashboard();
+    mostrarVista('viewDashboard');
+  }
+
+  function setFiltroMovimientos(estado) {
+    state.filtroMovimientos = estado;
+    document.querySelectorAll('[data-filter-mov]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.filterMov === estado);
+    });
+    renderizarTablaMovimientos();
+  }
+
+  function renderizarTablaMovimientos() {
+    const tbody = document.getElementById('tbodyMovimientos');
+    const empty = document.getElementById('emptyMovimientos');
+    const tipoFiltro = document.getElementById('filtroTipoMov').value;
+    const estadoFiltro = state.filtroMovimientos;
+
+    const filtrados = state.movimientosActuales.filter((m) => {
+      if (estadoFiltro !== 'TODOS' && m.estado !== estadoFiltro) return false;
+      if (tipoFiltro !== 'TODOS' && m.tipo !== tipoFiltro) return false;
+      return true;
+    });
+
+    document.getElementById('contadorMovs').textContent =
+      filtrados.length + (filtrados.length === 1 ? ' movimiento' : ' movimientos');
+
+    if (filtrados.length === 0) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    tbody.innerHTML = filtrados
+      .map((m) => {
+        const meta = ETIQUETAS_TIPO[m.tipo] || { label: m.tipo, clase: 'badge-anulado' };
+        const anulado = m.estado === 'ANULADO';
+        const auditInfo = [];
+        if (anulado && m.motivo_anulacion) {
+          auditInfo.push('Anulado: ' + m.motivo_anulacion);
+        } else if (m.fecha_modificacion && m.fecha_modificacion !== m.fecha) {
+          auditInfo.push('Editado: ' + formatearFechaCorta(m.fecha_modificacion));
+        }
+
+        const badgeEstado = anulado
+          ? '<span class="badge badge-anulado">Anulado</span>'
+          : `<span class="badge ${meta.clase}">${escapeHtml(meta.label)}</span>`;
+
+        const acciones = anulado
+          ? '<span class="text-muted" style="font-size:12px;">Auditoría</span>'
+          : `
+            <button class="btn btn-ghost btn-sm" type="button" onclick="abrirModalEditarMov('${escapeHtml(m.id_movimiento)}')">Editar</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="abrirModalAnularMov('${escapeHtml(m.id_movimiento)}')">Anular</button>
+          `;
+
+        return `
+          <tr class="${anulado ? 'row-void' : ''}">
+            <td class="td-date mov-date num">${escapeHtml(formatearFechaCorta(m.fecha))}</td>
+            <td class="td-badge">${badgeEstado}</td>
+            <td class="td-detail">
+              <div class="mov-detail">${escapeHtml(m.detalle)}</div>
+              ${auditInfo.length ? `<div class="mov-audit">${escapeHtml(auditInfo.join(' · '))}</div>` : ''}
+            </td>
+            <td class="td-amount mov-amount num">${formatearMonto(m.monto)}</td>
+            <td class="td-actions">
+              <div class="row-actions">${acciones}</div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  function seleccionarTipoRapido(tipo) {
+    const valor = tipo === 'ABONO' ? 'ABONO' : 'CARGO';
+    document.getElementById('movTipo').value = valor;
+    const btnCargo = document.getElementById('btnTipoCargo');
+    const btnAbono = document.getElementById('btnTipoAbono');
+    btnCargo.classList.toggle('active', valor === 'CARGO');
+    btnCargo.classList.toggle('is-cargo', valor === 'CARGO');
+    btnAbono.classList.toggle('active', valor === 'ABONO');
+    btnAbono.classList.toggle('is-abono', valor === 'ABONO');
+    document.getElementById('movDetalle').placeholder =
+      valor === 'CARGO'
+        ? 'Detalle (ej: Módulo Samsung A54, le pagué en efectivo...)'
+        : 'Detalle (ej: Pago transferencia, reparación pin de carga...)';
+  }
+
+  async function guardarNuevoMovimiento() {
+    if (!state.clienteActual) return;
+    const tipo = document.getElementById('movTipo').value;
+    const detalleEl = document.getElementById('movDetalle');
+    const montoEl = document.getElementById('movMonto');
+    const btn = document.getElementById('btnRegistrarMov');
+
+    const detalle = detalleEl.value.trim();
+    const monto = Number(montoEl.value);
+    if (!detalle || !monto || monto <= 0) {
+      mostrarToast('Completá detalle y un monto mayor a cero', true);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+    try {
+      const res = await api.call('registrarMovimiento', state.pin, {
+        id_cliente: state.clienteActual.id_cliente,
+        tipo,
+        detalle,
+        monto
+      });
+      if (!res || !res.ok) {
+        mostrarToast((res && res.error) || 'No se pudo registrar el movimiento', true);
+        return;
+      }
+      aplicarDetalleCliente(res);
+      renderizarTablaMovimientos();
+      detalleEl.value = '';
+      montoEl.value = '';
+      detalleEl.focus();
+      mostrarToast('Movimiento registrado');
+    } catch (err) {
+      mostrarToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Registrar';
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // PORTAL DE SOLO LECTURA (TÉCNICO)
+  // -------------------------------------------------------------------------
+
+  function renderizarPortal() {
+    const data = state.portalData;
+    if (!data) return;
+    document.getElementById('portalClienteNombre').textContent = data.cliente.nombre;
+    document.getElementById('portalClienteDoc').textContent = 'Documento: ' + data.cliente.documento;
+    document.getElementById('portalMeDebe').textContent = formatearMonto(data.balance.totalCargos);
+    document.getElementById('portalLeDebo').textContent = formatearMonto(data.balance.totalAbonos);
+    aplicarEstiloTarjetaNeto(
+      'portalNetoCard',
+      'portalNeto',
+      'portalNetoEstado',
+      data.balance.balanceNeto,
+      true
+    );
+
+    const tbody = document.getElementById('tbodyPortalMovimientos');
+    const empty = document.getElementById('emptyPortalMovimientos');
+    const movs = data.movimientos || [];
+
+    if (movs.length === 0) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    tbody.innerHTML = movs
+      .map((m) => {
+        const meta = ETIQUETAS_TIPO[m.tipo] || { label: m.tipo, clase: 'badge-anulado' };
+        return `
+          <tr>
+            <td class="td-date mov-date num">${escapeHtml(formatearFechaCorta(m.fecha))}</td>
+            <td class="td-badge"><span class="badge ${meta.clase}">${escapeHtml(meta.label)}</span></td>
+            <td class="td-detail"><div class="mov-detail">${escapeHtml(m.detalle)}</div></td>
+            <td class="td-amount mov-amount num">${formatearMonto(m.monto)}</td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  // -------------------------------------------------------------------------
+  // MODALES: CLIENTE, EDITAR MOVIMIENTO, ANULAR, CONFIGURACIÓN
+  // -------------------------------------------------------------------------
+
+  function abrirModalCliente() {
+    document.getElementById('modalClienteTitle').textContent = 'Nuevo cliente';
+    document.getElementById('cliId').value = '';
+    document.getElementById('cliNombre').value = '';
+    document.getElementById('cliDocumento').value = '';
+    document.getElementById('cliTelefono').value = '';
+    document.getElementById('cliNotas').value = '';
+    document.getElementById('btnToggleActivoCliente').classList.add('hidden');
+    mostrarErrorInline('errorModalCliente', '');
+    abrirModal('modalCliente');
+  }
+
+  function abrirModalClienteActual() {
+    const c = state.clienteActual;
+    if (!c) return;
+    document.getElementById('modalClienteTitle').textContent = 'Editar cliente';
+    document.getElementById('cliId').value = c.id_cliente;
+    document.getElementById('cliNombre').value = c.nombre;
+    document.getElementById('cliDocumento').value = c.documento;
+    document.getElementById('cliTelefono').value = c.telefono || '';
+    document.getElementById('cliNotas').value = c.notas || '';
+    const toggleBtn = document.getElementById('btnToggleActivoCliente');
+    toggleBtn.textContent = c.activo ? 'Desactivar cuenta' : 'Reactivar cuenta';
+    toggleBtn.classList.remove('hidden');
+    mostrarErrorInline('errorModalCliente', '');
+    abrirModal('modalCliente');
+  }
+
+  async function submitCliente() {
+    const btn = document.getElementById('btnGuardarCliente');
+    mostrarErrorInline('errorModalCliente', '');
+    const idCliente = document.getElementById('cliId').value;
+    const datos = {
+      id_cliente: idCliente || undefined,
+      nombre: document.getElementById('cliNombre').value.trim(),
+      documento: normalizarDocumento(document.getElementById('cliDocumento').value),
+      telefono: document.getElementById('cliTelefono').value.trim(),
+      notas: document.getElementById('cliNotas').value.trim()
+    };
+
+    btn.disabled = true;
+    try {
+      const res = await api.call('guardarCliente', state.pin, datos);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorModalCliente', (res && res.error) || 'No se pudo guardar.');
+        return;
+      }
+      cerrarModal('modalCliente');
+      mostrarToast(idCliente ? 'Cliente actualizado' : 'Cliente creado');
+      if (state.clienteActual && state.clienteActual.id_cliente === res.cliente.id_cliente) {
+        const det = await api.call('obtenerDetalleCliente', state.pin, res.cliente.id_cliente);
+        if (det && det.ok) aplicarDetalleCliente(det);
+      } else {
+        await cargarDashboard();
+      }
+    } catch (err) {
+      mostrarErrorInline('errorModalCliente', err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function toggleEstadoClienteActual() {
+    const c = state.clienteActual;
+    if (!c) return;
+    const nuevoEstado = !c.activo;
+    try {
+      const res = await api.call('cambiarEstadoCliente', state.pin, c.id_cliente, nuevoEstado);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorModalCliente', (res && res.error) || 'No se pudo cambiar el estado.');
+        return;
+      }
+      cerrarModal('modalCliente');
+      const det = await api.call('obtenerDetalleCliente', state.pin, c.id_cliente);
+      if (det && det.ok) aplicarDetalleCliente(det);
+      mostrarToast(nuevoEstado ? 'Cuenta reactivada' : 'Cuenta desactivada');
+    } catch (err) {
+      mostrarErrorInline('errorModalCliente', err.message);
+    }
+  }
+
+  function abrirModalEditarMov(idMov) {
+    const mov = state.movimientosActuales.find((m) => m.id_movimiento === idMov);
+    if (!mov) return;
+    document.getElementById('editMovId').value = mov.id_movimiento;
+    document.getElementById('editMovTipo').value = mov.tipo;
+    document.getElementById('editMovDetalle').value = mov.detalle;
+    document.getElementById('editMovMonto').value = mov.monto;
+    mostrarErrorInline('errorEditarMov', '');
+    abrirModal('modalEditarMov');
+  }
+
+  async function submitEditarMovimiento() {
+    const btn = document.getElementById('btnGuardarEditMov');
+    mostrarErrorInline('errorEditarMov', '');
+    const datos = {
+      id_movimiento: document.getElementById('editMovId').value,
+      tipo: document.getElementById('editMovTipo').value,
+      detalle: document.getElementById('editMovDetalle').value.trim(),
+      monto: Number(document.getElementById('editMovMonto').value)
+    };
+
+    btn.disabled = true;
+    try {
+      const res = await api.call('editarMovimiento', state.pin, datos);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorEditarMov', (res && res.error) || 'No se pudo editar.');
+        return;
+      }
+      cerrarModal('modalEditarMov');
+      aplicarDetalleCliente(res);
+      renderizarTablaMovimientos();
+      mostrarToast('Movimiento actualizado');
+    } catch (err) {
+      mostrarErrorInline('errorEditarMov', err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function abrirModalAnularMov(idMov) {
+    const mov = state.movimientosActuales.find((m) => m.id_movimiento === idMov);
+    if (!mov) return;
+    document.getElementById('anularMovId').value = mov.id_movimiento;
+    document.getElementById('anularMovResumen').textContent =
+      formatearFechaCorta(mov.fecha) + ' · ' + mov.detalle + ' (' + formatearMonto(mov.monto) + ')';
+    document.getElementById('anularMotivo').value = '';
+    mostrarErrorInline('errorAnularMov', '');
+    abrirModal('modalAnularMov');
+  }
+
+  async function submitAnularMovimiento() {
+    const btn = document.getElementById('btnConfirmarAnular');
+    mostrarErrorInline('errorAnularMov', '');
+    const idMov = document.getElementById('anularMovId').value;
+    const motivo = document.getElementById('anularMotivo').value.trim();
+
+    btn.disabled = true;
+    try {
+      const res = await api.call('anularMovimiento', state.pin, idMov, motivo);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorAnularMov', (res && res.error) || 'No se pudo anular.');
+        return;
+      }
+      cerrarModal('modalAnularMov');
+      aplicarDetalleCliente(res);
+      renderizarTablaMovimientos();
+      mostrarToast('Movimiento anulado (registro guardado)');
+    } catch (err) {
+      mostrarErrorInline('errorAnularMov', err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function abrirModalConfig() {
+    document.getElementById('cfgNombre').value = state.config.NOMBRE_NEGOCIO || '';
+    document.getElementById('cfgSubtitulo').value = state.config.SUBTITULO || '';
+    document.getElementById('cfgMoneda').value = state.config.MONEDA || '$';
+    document.getElementById('cfgWhatsApp').value = state.config.WHATSAPP_NEGOCIO || '';
+    const color = state.config.COLOR_ACENTO || '#0071E3';
+    document.getElementById('cfgColorPicker').value = color;
+    document.getElementById('cfgColorHex').value = color;
+    document.getElementById('cfgPin').value = '';
+    mostrarErrorInline('errorConfig', '');
+    abrirModal('modalConfig');
+  }
+
+  function sincronizarColorDesdePicker() {
+    document.getElementById('cfgColorHex').value = document.getElementById('cfgColorPicker').value.toUpperCase();
+  }
+
+  function sincronizarColorDesdeHex() {
+    const hex = document.getElementById('cfgColorHex').value.trim();
+    if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+      document.getElementById('cfgColorPicker').value = hex;
+    }
+  }
+
+  function elegirColor(hex) {
+    document.getElementById('cfgColorPicker').value = hex;
+    document.getElementById('cfgColorHex').value = hex;
+  }
+
+  async function submitConfig() {
+    const btn = document.getElementById('btnGuardarConfig');
+    mostrarErrorInline('errorConfig', '');
+    const payload = {
+      NOMBRE_NEGOCIO: document.getElementById('cfgNombre').value.trim(),
+      SUBTITULO: document.getElementById('cfgSubtitulo').value.trim(),
+      MONEDA: document.getElementById('cfgMoneda').value.trim(),
+      WHATSAPP_NEGOCIO: document.getElementById('cfgWhatsApp').value.trim(),
+      COLOR_ACENTO: document.getElementById('cfgColorHex').value.trim(),
+      PIN_ADMIN: document.getElementById('cfgPin').value.trim()
+    };
+
+    btn.disabled = true;
+    try {
+      const res = await api.call('actualizarConfig', state.pin, payload);
+      if (!res || !res.ok) {
+        mostrarErrorInline('errorConfig', (res && res.error) || 'No se pudo actualizar la configuración.');
+        return;
+      }
+      if (res.pinActualizado && res.nuevoPin) {
+        state.pin = res.nuevoPin;
+      }
+      aplicarConfigVisual(res.config);
+      cerrarModal('modalConfig');
+      // Refrescar montos visibles si cambió la moneda
+      if (state.clienteActual) {
+        aplicarDetalleCliente({
+          cliente: state.clienteActual,
+          balance: state.balanceActual,
+          movimientos: state.movimientosActuales
+        });
+        renderizarTablaMovimientos();
+      } else if (state.modo === 'admin') {
+        await cargarDashboard();
+      }
+      mostrarToast('Configuración guardada');
+    } catch (err) {
+      mostrarErrorInline('errorConfig', err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // RESUMEN PARA WHATSAPP
+  // -------------------------------------------------------------------------
+
+  function construirTextoResumen(origen) {
+    const esPortal = origen === 'portal';
+    const cliente = esPortal ? state.portalData.cliente : state.clienteActual;
+    const balance = esPortal ? state.portalData.balance : state.balanceActual;
+    const todosActivos = (esPortal ? state.portalData.movimientos : state.movimientosActuales)
+      .filter((m) => m.estado === 'ACTIVO');
+    const LIMITE_MOVS_WPP = 10;
+    const movsRecientes = todosActivos.slice(0, LIMITE_MOVS_WPP);
+
+    const hoy = String(ahoraISO()).slice(0, 10).split('-').reverse().join('/');
+    let estadoTexto = `*Cuenta al día (${formatearMonto(0)})*`;
+    if (balance.balanceNeto > 0) {
+      estadoTexto = `*Saldo pendiente: ${formatearMonto(balance.balanceNeto)}*`;
+    } else if (balance.balanceNeto < 0) {
+      estadoTexto = `*Saldo a tu favor: ${formatearMonto(Math.abs(balance.balanceNeto))}*`;
+    }
+
+    const lineas = [
+      `*${state.config.NOMBRE_NEGOCIO}*`,
+      `Estado de cuenta — ${cliente.nombre}`,
+      `Fecha: ${hoy}`,
+      '',
+      estadoTexto
+    ];
+
+    if (movsRecientes.length > 0) {
+      const tituloMovs =
+        todosActivos.length > LIMITE_MOVS_WPP
+          ? `*Últimos ${movsRecientes.length} movimientos:*`
+          : '*Movimientos:*';
+      lineas.push('', tituloMovs);
+      movsRecientes.forEach((m) => {
+        const signo = m.tipo === 'CARGO' ? '+' : '-';
+        const fechaSolo = String(m.fecha || '').slice(0, 10).split('-').slice(1).reverse().join('/');
+        lineas.push(`• ${fechaSolo} | ${signo} ${formatearMonto(m.monto)} — ${m.detalle}`);
+      });
+    }
+
+    return lineas.join('\n');
+  }
+
+  async function copiarTextoAlPortapapeles(texto) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(texto);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      mostrarToast('Texto copiado — pegalo con Ctrl + V');
+    } catch (_) {
+      mostrarToast('No se pudo copiar automáticamente', true);
+    }
+  }
+
+  function abrirModalResumenWhatsApp(origen) {
+    const texto = construirTextoResumen(origen);
+    state.ultimoResumenTexto = texto;
+    document.getElementById('waPreview').textContent = texto;
+    abrirModal('modalWhatsApp');
+  }
+
+  function copiarResumenDesdeModal() {
+    copiarTextoAlPortapapeles(state.ultimoResumenTexto);
+  }
+
+  /**
+   * Genera un estado de cuenta completo en formato imprimible / Guardar como PDF
+   * con TODOS los movimientos activos del cliente.
+   */
+  function descargarEstadoPDF(origen) {
+    const esPortal = origen === 'portal';
+    const cliente = esPortal ? state.portalData && state.portalData.cliente : state.clienteActual;
+    const balance = esPortal ? state.portalData && state.portalData.balance : state.balanceActual;
+    const movs = (esPortal ? state.portalData && state.portalData.movimientos : state.movimientosActuales) || [];
+
+    if (!cliente || !balance) {
+      mostrarToast('No hay datos de cuenta para exportar', true);
+      return;
+    }
+
+    const activos = movs
+      .filter((m) => m.estado === 'ACTIVO')
+      .slice()
+      .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const acento = /^#[0-9A-Fa-f]{6}$/.test(state.config.COLOR_ACENTO)
+      ? state.config.COLOR_ACENTO
+      : '#0071E3';
+    const hoy = formatearFechaCorta(ahoraISO());
+
+    let saldoTitulo = 'Cuenta al día';
+    let saldoValor = formatearMonto(0);
+    let saldoColor = '#1D1D1F';
+    if (balance.balanceNeto > 0) {
+      saldoTitulo = esPortal ? 'Saldo pendiente a abonar' : 'Saldo pendiente del cliente';
+      saldoValor = formatearMonto(balance.balanceNeto);
+      saldoColor = '#D70015';
+    } else if (balance.balanceNeto < 0) {
+      saldoTitulo = 'Saldo a favor del cliente';
+      saldoValor = formatearMonto(Math.abs(balance.balanceNeto));
+      saldoColor = '#248A3D';
+    }
+
+    let saldoAcumulado = 0;
+    const filasHtml = activos.length
+      ? activos
+          .map((m) => {
+            const esCargo = m.tipo === 'CARGO';
+            saldoAcumulado = redondear(saldoAcumulado + (esCargo ? Number(m.monto) : -Number(m.monto)));
+            const label = esCargo ? 'Cargo' : 'A favor / Pago';
+            const colorTipo = esCargo ? '#D70015' : '#248A3D';
+            const signo = esCargo ? '+' : '-';
+            return `
+              <tr>
+                <td class="num muted">${escapeHtml(formatearFechaCorta(m.fecha))}</td>
+                <td><span class="pill" style="color:${colorTipo};background:${colorTipo}14;">${label}</span></td>
+                <td>${escapeHtml(m.detalle)}</td>
+                <td class="num right" style="color:${colorTipo};font-weight:600;">${signo} ${formatearMonto(m.monto)}</td>
+                <td class="num right muted">${formatearMonto(saldoAcumulado)}</td>
+              </tr>
+            `;
+          })
+          .join('')
+      : '<tr><td colspan="5" style="text-align:center;color:#86868B;padding:28px;">No hay movimientos activos registrados.</td></tr>';
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Estado de cuenta - ${escapeHtml(cliente.nombre)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 40px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      color: #1D1D1F;
+      background: #FFFFFF;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid ${acento};
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: #86868B; font-size: 12.5px; margin-top: 2px; }
+    .meta { text-align: right; font-size: 12px; color: #86868B; }
+    .meta strong { color: #1D1D1F; font-size: 14px; display: block; margin-bottom: 2px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      border: 1px solid #E5E5EA;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #FAFAFC;
+    }
+    .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #86868B; font-weight: 600; }
+    .card-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #86868B;
+      border-bottom: 1px solid #D2D2D7;
+      padding: 9px 10px;
+      background: #F5F5F7;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #EFEFF4;
+      vertical-align: top;
+    }
+    .right { text-align: right; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: #6E6E73; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .footer {
+      margin-top: 26px;
+      padding-top: 12px;
+      border-top: 1px solid #E5E5EA;
+      font-size: 11px;
+      color: #86868B;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 18px 20px; }
+      @page { size: A4; margin: 14mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">${escapeHtml(state.config.NOMBRE_NEGOCIO)}</div>
+      <div class="sub">${escapeHtml(state.config.SUBTITULO)}</div>
+    </div>
+    <div class="meta">
+      <strong>${escapeHtml(cliente.nombre)}</strong>
+      Documento: ${escapeHtml(cliente.documento)}<br />
+      Emitido: ${escapeHtml(hoy)}
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Total cargos</div>
+      <div class="card-value num">${formatearMonto(balance.totalCargos)}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total a favor / pagos</div>
+      <div class="card-value num">${formatearMonto(balance.totalAbonos)}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">${escapeHtml(saldoTitulo)}</div>
+      <div class="card-value num" style="color:${saldoColor};">${saldoValor}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Detalle</th>
+        <th class="right">Monto</th>
+        <th class="right">Saldo acum.</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${filasHtml}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span>Total de movimientos activos: ${activos.length}</span>
+    <span>Documento generado desde ${escapeHtml(state.config.NOMBRE_NEGOCIO)}</span>
+  </div>
+
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.print(); }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+
+    const ventana = window.open('', '_blank', 'width=900,height=700');
+    if (!ventana) {
+      mostrarToast('Permití las ventanas emergentes para generar el PDF', true);
+      return;
+    }
+    ventana.document.open();
+    ventana.document.write(docHtml);
+    ventana.document.close();
+  }
+
+  // -------------------------------------------------------------------------
+  // INICIALIZACIÓN
+  // -------------------------------------------------------------------------
+
+  async function inicializarApp() {
+    if (!IS_APPS_SCRIPT) {
+      document.getElementById('devModeBadge').classList.remove('hidden');
+      document.getElementById('localAuthHint').classList.remove('hidden');
+      document.getElementById('btnResetMock').classList.remove('hidden');
+    }
+
+    try {
+      const cfg = await api.call('obtenerConfigPublica');
+      aplicarConfigVisual(cfg);
+    } catch (_) {
+      // Mantiene valores visuales por defecto hasta cargar
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modalCliente', 'modalEditarMov', 'modalAnularMov', 'modalWhatsApp', 'modalConfig'].forEach(
+          (id) => cerrarModal(id)
+        );
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', inicializarApp);
+</script>
+</body>
+</html>
+
