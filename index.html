@@ -2058,7 +2058,36 @@
           return filtrarConfigPublica(db.config);
 
         case 'validarPin': {
-          if (!verificarPin(args[0])) return { ok: false, error: 'PIN incorrecto. Probá con 1234 en modo demo.' };
+          const ahoraMs = Date.now();
+          const keyIntentos = 'cc_mock_pin_intentos';
+          const keyBloqueo = 'cc_mock_pin_bloqueado';
+          const bloqueadoHasta = Number(localStorage.getItem(keyBloqueo) || 0);
+          if (bloqueadoHasta > ahoraMs) {
+            const mins = Math.max(1, Math.ceil((bloqueadoHasta - ahoraMs) / 60000));
+            return {
+              ok: false,
+              error: `Demasiados intentos fallidos. Acceso bloqueado temporalmente por ${mins} ${mins === 1 ? 'minuto' : 'minutos'}.`
+            };
+          }
+          if (!verificarPin(args[0])) {
+            const intentos = Number(localStorage.getItem(keyIntentos) || 0) + 1;
+            if (intentos >= 5) {
+              localStorage.setItem(keyBloqueo, String(ahoraMs + 600 * 1000));
+              localStorage.removeItem(keyIntentos);
+              return {
+                ok: false,
+                error: 'Demasiados intentos fallidos. Acceso bloqueado temporalmente por 10 minutos.'
+              };
+            }
+            localStorage.setItem(keyIntentos, String(intentos));
+            const rest = 5 - intentos;
+            return {
+              ok: false,
+              error: `PIN incorrecto. Te ${rest === 1 ? 'queda 1 intento' : 'quedan ' + rest + ' intentos'} antes del bloqueo temporal.`
+            };
+          }
+          localStorage.removeItem(keyIntentos);
+          localStorage.removeItem(keyBloqueo);
           return { ok: true, config: filtrarConfigPublica(db.config) };
         }
 
